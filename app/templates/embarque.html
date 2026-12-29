@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block titulo %}Embarque Nº{{ e.numero }} · Delivery Assistant{% endblock %}
+{% set fechado = e.status in ('finalizado', 'finalizado_parcial') %}
+
+{% block conteudo %}
+{% if not g.link_embarque_id %}
+<div class="barra-topo">
+  <a class="voltar" href="{{ url_for('motorista.embarques_fechados' if fechado else 'motorista.embarques_ativos') }}">‹ Voltar</a>
+</div>
+{% endif %}
+
+<h1 class="titulo">Embarque Nº{{ e.numero }}</h1>
+<p class="subtitulo">{{ e.data|data_br }} · {{ rotulo_status(e.status) }}</p>
+{% if not fechado %}
+<div class="barra-rota">
+  <a id="botao-rota" class="pilula pilula--azul pilula--mini" href="{{ url_for('motorista.rota', embarque_id=e.id) }}">Rota</a>
+  {% if e.rota_origem == 'gestor' %}<span class="dica">Ordem definida pela empresa</span>{% elif e.rota_origem == 'motorista' %}<span class="dica">Rota calculada</span>{% endif %}
+</div>
+{% endif %}
+
+<h2 class="secao">Pedidos:</h2>
+{% if not itens %}<p class="vazio">Este embarque ainda não tem pedidos.</p>{% endif %}
+
+<ul class="pedidos">
+  {% for i in itens %}
+  <li data-item-id="{{ i.id }}" class="pedido-card{% if i.tem_problema %} pedido-card--alerta{% endif %}">
+    {% if i.tem_problema %}
+    <span class="alerta-problema" role="img" aria-label="Pedido com problema na conferência" title="Pedido com problema na conferência">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3L38 35H2z" fill="#ffb800" stroke="#000" stroke-width="2.500" stroke-linejoin="round"/><path d="M20 14v11" stroke="#000" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="30" r="2.400" fill="#000"/></svg>
+    </span>
+    {% endif %}
+    <div class="pedido-card__topo">
+      <div>
+        {% if i.parada and not fechado %}<p class="parada" title="Ordem da rota">Parada {{ i.parada }}</p>{% endif %}
+        <p>Pedido Nº{{ i.pedido_numero }}</p>
+        <p>Controle: {{ i.controle }}</p>
+      </div>
+      <div class="pedido-card__cliente">
+        <p>Razão social: {{ i.razao_social }}</p>
+      </div>
+    </div>
+
+    {% if not fechado %}
+    <div class="pedido-card__dados">
+      <p>Endereço: {{ i.endereco }}</p>
+      <p>Cidade: {{ i.cidade }}</p>
+      <p>Bairro: {{ i.bairro }}</p>
+    </div>
+    {% endif %}
+
+    <div class="pedido-card__rodape">
+      <span class="selos">
+        {% if i.status == 'entregue' %}
+          <span class="selo selo--ok">Entregue</span>
+        {% elif fechado %}
+          <span class="selo selo--rosa">Não entregue</span>
+        {% elif i.pendencia %}
+          <span class="selo selo--alerta">Pendência</span>
+        {% endif %}
+        {% if i.n_reportes %}<span class="selo selo--info">{{ i.n_reportes }} reporte{{ 's' if i.n_reportes > 1 }}</span>{% endif %}
+      </span>
+
+      <span class="acoes">
+        {% if fechado %}
+          <a class="pilula pilula--vermelha pilula--mini" href="{{ url_for('motorista.reportes', item_id=i.id) }}">Visualizar reportes</a>
+          {% if i.status == 'entregue' %}
+            <a class="pilula pilula--azul pilula--mini" href="{{ url_for('motorista.pedido_conferido', item_id=i.id) }}">Visualizar pedido conferido</a>
+          {% else %}
+            <a class="pilula pilula--azul pilula--mini" href="{{ url_for('motorista.pedido', item_id=i.id) }}">Visualizar pedido</a>
+          {% endif %}
+        {% else %}
+          <a class="pilula pilula--azul pilula--mini" href="{{ url_for('motorista.pedido', item_id=i.id) }}">Visualizar pedido</a>
+        {% endif %}
+      </span>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+
+{% if rastreio %}
+<section id="rastreio-aviso" class="rastreio" hidden>
+  <p class="rastreio__titulo">Compartilhar minha localização</p>
+  <p class="dica">Enquanto este embarque estiver em andamento e o aplicativo estiver aberto com a tela ligada, sua localização será enviada à empresa para acompanhar as entregas. Ela para sozinha quando você finalizar o embarque. Você pode recusar; a empresa será avisada de que não há localização.</p>
+  <div class="botoes botoes--direita">
+    <button id="rastreio-recusar" class="pilula pilula--preta pilula--mini" type="button">Agora não</button>
+    <button id="rastreio-aceitar" class="pilula pilula--verde pilula--mini" type="button">Aceito compartilhar</button>
+  </div>
+</section>
+{% endif %}
+
+{% if e.status == 'disponivel' %}
+<form class="finalizar" method="post" action="{{ url_for('motorista.abrir_embarque', embarque_id=e.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <p class="dica">Toque abaixo quando for sair para as entregas.</p>
+  <button class="pilula pilula--verde" type="submit">Iniciar embarque</button>
+</form>
+{% endif %}
+
+{% if e.status == 'em_andamento' %}
+<form class="finalizar" method="post" action="{{ url_for('motorista.finalizar_embarque', embarque_id=e.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if abertos %}<p class="dica">{{ abertos }} pedido{{ 's' if abertos > 1 }} em aberto.</p>{% endif %}
+  <button class="pilula pilula--preta" type="submit">Finalizar embarque</button>
+</form>
+{% endif %}
+{% endblock %}

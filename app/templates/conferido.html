@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo_pagina }} · Delivery Assistant{% endblock %}
+{% block conteudo %}
+<a class="voltar" href="{{ voltar_url }}">‹ {{ voltar_texto }}</a>
+<h1 class="titulo">{{ cabecalho }}</h1>
+<p class="subtitulo">Entregue em {{ entregue_em|datahora_br }}{% if motorista_nome %} · Motorista: {{ motorista_nome }}{% endif %}</p>
+{% if tem_problema %}
+  <p class="aviso aviso--alerta" role="status">Há mercadorias com problema neste pedido.</p>
+{% endif %}
+{% if not mercadorias %}
+  <p class="vazio">Este pedido não tem mercadorias cadastradas.</p>
+{% else %}
+<div class="merc-cabecalho merc-cabecalho--leitura" aria-hidden="true"><span>Descrição</span><span>Un</span><span>Qde</span><span>Situação</span></div>
+<ul class="mercadorias mercadorias--leitura">
+  {% for m in mercadorias %}
+  <li class="merc merc--leitura merc--{{ m.resultado or 'vazio' }}">
+    <span class="merc__desc">{{ m.descricao }}</span>
+    <span class="merc__un">{{ m.unidade }}</span>
+    <span class="merc__qtd">{{ m.quantidade|qtd }}</span>
+    <span class="merc__situacao">{% if m.resultado == 'ok' %}OK{% elif m.resultado == 'problema' %}Problema{% else %}—{% endif %}</span>
+    {% if m.tipos %}
+    <span class="merc__problema">{{ rotulos_conferencia(m.tipos)|join(', ') }}{% if m.detalhe %}: {{ m.detalhe }}{% endif %}</span>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

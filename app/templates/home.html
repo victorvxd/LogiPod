@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block titulo %}Início · Delivery Assistant{% endblock %}
+{% block conteudo %}
+<nav class="menu-central" aria-label="Embarques">
+  <a class="pilula pilula--preta" href="{{ url_for('motorista.embarques_ativos') }}">Embarques ativos</a>
+  <a class="pilula pilula--preta" href="{{ url_for('motorista.embarques_fechados') }}">Embarques anteriores / fechados</a>
+</nav>
+{% endblock %}

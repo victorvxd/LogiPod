@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titulo %}Ocorrência de entrega · Pedido Nº{{ item.pedido_numero }}{% endblock %}
+{% block conteudo %}
+<a class="voltar" href="{{ url_for('motorista.pedido', item_id=item.id) }}">‹ Voltar ao pedido</a>
+<h1 class="titulo">Ocorrência de entrega</h1>
+<p class="subtitulo">Pedido Nº{{ item.pedido_numero }}</p>
+
+<form method="post" class="reporte-form" id="form-reporte" data-item-id="{{ item.id }}"
+      data-ok-url="{{ url_for('motorista.reporte_enviado', item_id=item.id) }}"
+      data-volta-url="{{ url_for('motorista.pedido', item_id=item.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <fieldset class="reporte-form__tipos">
+    <legend class="secao">Selecione aqui qual tipo da ocorrência:</legend>
+    {% for codigo, rotulo in tipos_reporte.items() %}
+    <label class="opcao"><input type="checkbox" name="tipos" value="{{ codigo }}"{% if codigo in tipos %} checked{% endif %}><span>{{ rotulo }}</span></label>
+    {% endfor %}
+  </fieldset>
+  {% if erro %}<p class="aviso aviso--erro" role="alert">{{ erro }}</p>{% endif %}
+  <p id="aviso-reporte" class="aviso aviso--erro" role="alert" hidden></p>
+  <label class="so-leitor" for="texto">Detalhes (opcional)</label>
+  <textarea id="texto" name="texto" class="reporte-form__texto" rows="6" maxlength="{{ config['MAX_REPORTE_CHARS'] }}" placeholder="Detalhes (opcional)">{{ texto }}</textarea>
+  <div class="botoes botoes--direita">
+    <button class="pilula pilula--vermelha pilula--mini" type="submit">Reportar</button>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/reporte.js') }}"></script>
+{% endblock %}

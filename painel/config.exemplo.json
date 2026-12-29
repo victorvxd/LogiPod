@@ -1,0 +1,52 @@
+{
+  "servidor_url": "http://127.0.0.1:5000",
+  "dbf_dir": "C:/Sistema/Dados",
+  "encoding": "cp850",
+  "pdf_dir": "C:/Sistema/PDF",
+  "pdf_nf": "{pedido}_nf.pdf",
+  "saida_dir": "saida",
+  "estado_arquivo": "estado.json",
+  "dias_para_tras": 1,
+  "tabelas": {
+    "embarques": {
+      "arquivo": "EMBARQUE.DBF",
+      "campos": {
+        "numero": "NUMERO",
+        "data": "DATA",
+        "motorista": "MOTORISTA"
+      }
+    },
+    "itens": {
+      "arquivo": "EMBITENS.DBF",
+      "campos": {
+        "embarque": "EMBARQUE",
+        "pedido": "PEDIDO"
+      }
+    },
+    "pedidos": {
+      "arquivo": "PEDIDOS.DBF",
+      "campos": {
+        "numero": "NUMERO",
+        "controle": "CONTROLE",
+        "cliente_codigo": "CODCLI",
+        "razao_social": "RAZAO",
+        "telefone": "FONE",
+        "endereco": "ENDERECO",
+        "cidade": "CIDADE",
+        "bairro": "BAIRRO",
+        "ponto_referencia": "PTREF",
+        "vendedor": "VENDEDOR",
+        "data": "DATA"
+      }
+    },
+    "mercadorias": {
+      "arquivo": "PEDITENS.DBF",
+      "campos": {
+        "pedido": "PEDIDO",
+        "descricao": "DESCRICAO",
+        "unidade": "UN",
+        "quantidade": "QTDE"
+      }
+    }
+  }
+}

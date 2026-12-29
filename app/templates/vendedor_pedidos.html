@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block titulo %}Seus pedidos · Delivery Assistant{% endblock %}
+{% block conteudo %}
+<a class="voltar" href="{{ url_for('vendedor.home') }}">‹ Voltar</a>
+<h1 class="titulo">Seus pedidos:</h1>
+
+<div class="busca-linha">
+  <form class="busca" method="get" action="{{ url_for('vendedor.pedidos') }}" role="search">
+    <svg class="busca__icone" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"><circle cx="10" cy="10" r="6.500"/><path d="M15 15l6 6"/></svg>
+    <label class="so-leitor" for="q">Buscar por código ou nome do cliente</label>
+    <input id="q" class="busca__campo" type="search" name="q" value="{{ busca }}" maxlength="80" placeholder="Código ou nome do cliente" autocomplete="off">
+    {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+    {% if busca %}<a class="busca__limpar" href="{{ url_for('vendedor.pedidos', status=status or None) }}" aria-label="Limpar a busca">×</a>{% endif %}
+  </form>
+  <details class="filtro">
+    <summary aria-label="Filtrar por status" title="Filtrar por status">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10.500"/><path d="M6 9h12M6 15h12"/><circle cx="9" cy="9" r="2" fill="#fff"/><circle cx="15" cy="15" r="2" fill="#fff"/></svg>
+    </summary>
+    <nav class="filtro__lista" aria-label="Filtro de status">
+      <a class="filtro__item{% if not status %} filtro__item--ativo{% endif %}" href="{{ url_for('vendedor.pedidos', q=busca or None) }}">Todos</a>
+      {% for codigo, rotulo in rotulos.items() %}
+      <a class="filtro__item{% if status == codigo %} filtro__item--ativo{% endif %}" href="{{ url_for('vendedor.pedidos', q=busca or None, status=codigo) }}">{{ rotulo }}</a>
+      {% endfor %}
+    </nav>
+  </details>
+</div>
+{% if status %}
+  <p class="dica dica--centro">Mostrando só: <strong>{{ rotulos[status] }}</strong> · <a href="{{ url_for('vendedor.pedidos', q=busca or None) }}">ver todos</a></p>
+{% endif %}
+
+{% if not pedidos %}
+  <p class="vazio">{% if busca or status %}Nenhum pedido encontrado com esse filtro.{% else %}Você ainda não tem pedidos.{% endif %}</p>
+{% endif %}
+<ul class="pedidos">
+  {% for p in pedidos %}
+  <li class="pedido-card{% if p.tem_problema %} pedido-card--alerta{% endif %}">
+    {% if p.tem_problema %}
+    <span class="alerta-problema" role="img" aria-label="Pedido com problema na conferência" title="Pedido com problema na conferência">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3L38 35H2z" fill="#ffb800" stroke="#000" stroke-width="2.500" stroke-linejoin="round"/><path d="M20 14v11" stroke="#000" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="30" r="2.400" fill="#000"/></svg>
+    </span>
+    {% endif %}
+    <div class="pedido-card__topo">
+      <div>
+        <p>Pedido Nº{{ p.numero }}</p>
+        <p>Controle: {{ p.controle }}</p>
+        {% if p.cliente_codigo %}<p>Cód. cliente: {{ p.cliente_codigo }}</p>{% endif %}
+      </div>
+      <div class="pedido-card__cliente">
+        <p>Razão social: {{ p.razao_social }}</p>
+      </div>
+    </div>
+    <div class="pedido-card__rodape">
+      <span class="status status--{{ p.status }}">{{ rotulo_status_vendedor(p.status) }}</span>
+      {% if p.status == 'entregue' and p.item_id %}
+        <a class="link-resumo" href="{{ url_for('vendedor.resumo', item_id=p.item_id) }}">Resumo do pedido</a>
+      {% endif %}
+    </div>
+    {% if p.status == 'entregue' %}
+      <p class="entrega-info">Entregue em {{ p.entregue_em|datahora_br }}{% if p.motorista_nome %} · Motorista: {{ p.motorista_nome }}{% endif %}</p>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

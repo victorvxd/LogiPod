@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }} · Delivery Assistant{% endblock %}
+
+{% macro rotulo(e) %}
+  <strong>Embarque Nº{{ e.numero }}</strong>
+  <span>{{ e.data|data_br }}</span>
+  <small>
+    {% if fechados %}{{ rotulo_status(e.status) }}{% else %}{{ e.entregues }} de {{ e.total }} entregues{% endif %}
+  </small>
+{% endmacro %}
+
+{% block conteudo %}
+<a class="voltar" href="{{ url_for('motorista.home') }}">‹ Voltar</a>
+<h1 class="titulo">{{ titulo }}</h1>
+
+{% if not embarques %}
+  <p class="vazio">{% if fechados %}Nenhum embarque fechado ainda.{% else %}Nenhum embarque disponível para você no momento.{% endif %}</p>
+{% endif %}
+
+<ul class="lista-pilulas">
+  {% for e in embarques %}
+  <li>
+    {% if fechados %}
+      <a class="pilula pilula--vermelha pilula--dupla" href="{{ url_for('motorista.embarque', embarque_id=e.id) }}">{{ rotulo(e) }}</a>
+    {% else %}
+      <form method="post" action="{{ url_for('motorista.abrir_embarque', embarque_id=e.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="pilula pilula--preta pilula--dupla" type="submit">{{ rotulo(e) }}</button>
+      </form>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

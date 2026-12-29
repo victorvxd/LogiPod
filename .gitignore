@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+instance/
+painel/config.json
+painel/estado.json
+painel/saida/
+*.sqlite3
+.env

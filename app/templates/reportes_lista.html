@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titulo %}Reportes · Pedido Nº{{ item.pedido_numero }}{% endblock %}
+{% block conteudo %}
+<a class="voltar" href="{{ url_for('motorista.embarque', embarque_id=item.embarque_id) }}">‹ Voltar ao embarque</a>
+<h1 class="titulo">Embarque Nº{{ item.embarque_numero }}</h1>
+<p class="subtitulo">Reportes · Pedido Nº{{ item.pedido_numero }}</p>
+{% if not reportes %}
+  <p class="vazio">Nenhum problema foi reportado neste pedido.</p>
+{% endif %}
+<ul class="reportes">
+  {% for r in reportes %}
+  <li class="reporte">
+    <time class="reporte__data">{{ r.criado_em|datahora_br }}</time>
+    {% set tipos = rotulos_reporte(r.tipos) %}
+    {% if tipos %}<p class="reporte__tipos">{{ tipos|join(' · ') }}</p>{% endif %}
+    {% if r.texto %}<p class="reporte__texto">{{ r.texto }}</p>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

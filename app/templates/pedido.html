@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block titulo %}Pedido Nº{{ item.pedido_numero }} · Delivery Assistant{% endblock %}
+{% set em_andamento = item.embarque_status == 'em_andamento' %}
+{% block conteudo %}
+<a class="voltar" href="{{ url_for('motorista.embarque', embarque_id=item.embarque_id) }}">‹ Voltar</a>
+<h1 class="titulo">Pedido Nº{{ item.pedido_numero }}</h1>
+<section class="pedido-detalhe">
+  <div class="pedido-card__topo">
+    <div>
+      <p>Pedido Nº{{ item.pedido_numero }}</p>
+      <p>Controle: {{ item.controle }}</p>
+    </div>
+    <div class="pedido-card__cliente">
+      <p>Razão social: {{ item.razao_social }}</p>
+    </div>
+  </div>
+  <div class="selos">
+    {% if item.status == 'entregue' %}<span class="selo selo--ok">Entregue</span>
+    {% elif item.pendencia %}<span class="selo selo--alerta">Pendência</span>{% endif %}
+    {% if item.tem_problema %}<span class="selo selo--rosa">Com problema na conferência</span>{% endif %}
+  </div>
+  <dl class="dados">
+    <dt>Endereço</dt><dd>{{ item.endereco }}</dd>
+    <dt>Cidade</dt><dd>{{ item.cidade }}</dd>
+    <dt>Bairro</dt><dd>{{ item.bairro }}</dd>
+    {% if item.ponto_referencia %}<dt>Ponto de referência</dt><dd>{{ item.ponto_referencia }}</dd>{% endif %}
+  </dl>
+
+  {% if item.telefone %}
+  <div class="telefone">
+    {% if link_ligar(item.telefone) %}
+      <details class="telefone__menu">
+        <summary>{{ item.telefone }}</summary>
+        <div class="telefone__opcoes">
+          <a class="pilula pilula--verde pilula--mini" href="{{ link_ligar(item.telefone) }}">Ligar</a>
+          <a class="pilula pilula--verde pilula--mini" href="{{ link_whatsapp(item.telefone) }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        </div>
+      </details>
+    {% else %}
+      <span class="telefone__texto">{{ item.telefone }}</span>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div class="acoes-pedido">
+    <div class="acoes-pedido__coluna">
+      {% if tem_nf %}
+        <a class="pilula pilula--azul pilula--mini" href="{{ url_for('motorista.baixar_documento', item_id=item.id, tipo='nf') }}">NF</a>
+      {% else %}
+        <span class="pilula pilula--azul pilula--mini pilula--inativa" aria-disabled="true">NF indisponível</span>
+      {% endif %}
+    </div>
+    <div class="acoes-pedido__coluna">
+      {% if item.status == 'entregue' %}
+        <a class="pilula pilula--azul pilula--mini" href="{{ url_for('motorista.pedido_conferido', item_id=item.id) }}">Pedido conferido</a>
+      {% elif em_andamento %}
+        <a class="pilula pilula--azul pilula--mini" href="{{ url_for('motorista.conferir', item_id=item.id) }}">Conferir pedido</a>
+      {% endif %}
+      {% if em_andamento %}
+        <a class="pilula pilula--vermelha pilula--mini" href="{{ url_for('motorista.reporte', item_id=item.id) }}">Reportar problema</a>
+      {% else %}
+        <a class="pilula pilula--vermelha pilula--mini" href="{{ url_for('motorista.reportes', item_id=item.id) }}">Visualizar reportes</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="mapa" aria-label="Localização">
+  <svg viewBox="0 0 170 170" aria-hidden="true" class="mapa__desenho">
+    <rect width="170" height="170" fill="#7ccf8e"/>
+    <path d="M0 40C40 20 70 60 110 30S160 10 170 30" stroke="#5aa0f0" stroke-width="8" fill="none"/>
+    <path d="M0 120C30 90 60 150 100 110S150 80 170 100" stroke="#8e8e8e" stroke-width="7" fill="none"/>
+    <path d="M30 0C40 50 20 100 50 170M120 0C100 60 140 110 110 170" stroke="#8e8e8e" stroke-width="6" fill="none"/>
+    <circle cx="85" cy="85" r="9" fill="#e8161f" stroke="#fff" stroke-width="3"/>
+  </svg>
+  <a class="pilula pilula--preta pilula--mini" href="{{ mapa_url(item) }}" target="_blank" rel="noopener noreferrer">Abrir no mapa</a>
+</section>
+{% endblock %}

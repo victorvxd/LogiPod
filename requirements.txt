@@ -1,0 +1,9 @@
+# Aplicação do motorista (servidor)
+Flask>=3.0
+pypdfium2>=4.30
+Pillow>=10.0
+reportlab>=4.0
+tzdata  # fusos horários no Windows (America/Sao_Paulo)
+
+# Painel de controle / conector (roda no servidor da empresa)
+requests>=2.31

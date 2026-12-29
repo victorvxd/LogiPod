@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block titulo %}Finalizar pedido Nº{{ item.pedido_numero }} · Delivery Assistant{% endblock %}
+{% block conteudo %}
+<a class="voltar" href="{{ url_for('motorista.conferir', item_id=item.id) }}">‹ Voltar à conferência</a>
+<h1 class="titulo">Pedido Nº{{ item.pedido_numero }}</h1>
+
+<form method="post" enctype="multipart/form-data" class="recebedor-form" id="form-finalizar" novalidate data-item-id="{{ item.id }}"
+      data-ok-url="{{ url_for('motorista.entrega_confirmada', item_id=item.id) }}"
+      data-volta-url="{{ url_for('motorista.embarque', embarque_id=item.embarque_id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if erro %}<p class="aviso aviso--erro" role="alert">{{ erro }}</p>{% endif %}
+  <p id="aviso-foto" class="aviso aviso--erro" role="alert" hidden>Anexe a foto do canhoto assinado para finalizar.</p>
+
+  <label class="secao" for="recebedor_nome">Nome do recebedor:</label>
+  <input class="campo campo--cheio" id="recebedor_nome" name="recebedor_nome" type="text" maxlength="120" value="{{ recebedor_nome }}" autocomplete="off">
+
+  <label class="secao" for="recebedor_funcao">Função do recebedor:</label>
+  <input class="campo campo--cheio" id="recebedor_funcao" name="recebedor_funcao" type="text" maxlength="80" value="{{ recebedor_funcao }}" autocomplete="off">
+
+  <label class="secao" for="recebedor_documento">Documento (RG/CPF):</label>
+  <input class="campo campo--cheio" id="recebedor_documento" name="recebedor_documento" type="text" maxlength="30" value="{{ recebedor_documento }}" autocomplete="off">
+
+  <div class="foto">
+    <input class="so-leitor" id="foto" name="foto" type="file" accept="image/*" capture="environment" required>
+    <label class="foto__botao" for="foto">
+      <svg viewBox="0 0 64 56" aria-hidden="true" fill="none" stroke="#000" stroke-width="4.500" stroke-linejoin="round">
+        <rect x="4" y="12" width="56" height="40" rx="6"/><path d="M20 12l4-8h16l4 8"/><circle cx="32" cy="32" r="11"/><circle cx="32" cy="32" r="5" fill="#000"/>
+      </svg>
+      <span class="foto__texto">Enviar foto do canhoto assinado</span>
+    </label>
+    <p id="foto-nome" class="dica" hidden></p>
+    <img id="foto-previa" class="foto__previa" alt="Prévia da foto do canhoto" hidden>
+    <p class="dica">A foto do canhoto assinado é obrigatória.</p>
+  </div>
+
+  <div class="botoes botoes--direita">
+    <button id="finalizar" class="pilula pilula--azul pilula--mini" type="submit">Finalizar</button>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/foto.js') }}"></script>
+{% endblock %}

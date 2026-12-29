@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block titulo %}Início · Delivery Assistant{% endblock %}
+{% block conteudo %}
+<nav class="menu-central" aria-label="Vendedor">
+  <a class="pilula pilula--preta" href="{{ url_for('vendedor.pedidos') }}">Acompanhe seus pedidos</a>
+</nav>
+{% endblock %}

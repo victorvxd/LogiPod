@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="theme-color" content="#15204a">
+  <title>{% block titulo %}Delivery Assistant{% endblock %}</title>
+  <link rel="icon" href="data:,">
+  {% if g.motorista %}<link rel="manifest" href="{{ url_for('pwa.manifesto') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icone-192.png') }}">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">{% if session.get('link_token') %}
+  <meta name="reentrada" content="{{ url_for('link.abrir', token=session.get('link_token')) }}">{% endif %}{% endif %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body{% if pacote_url %} data-pacote="{{ pacote_url }}"{% endif %}{% if rastreio %} data-rastreio-posicao="{{ rastreio.posicao }}" data-rastreio-consentir="{{ rastreio.consentir }}" data-rastreio-ok="{{ 1 if rastreio.consentido else 0 }}"{% endif %}>
+<div class="app">
+  {% set pessoa = g.motorista or g.vendedor %}
+  {% if pessoa %}
+  <header class="topo">
+    <div class="topo__usuario">
+      <svg class="icone-usuario" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="20" fill="#000"/>
+        <circle cx="20" cy="15" r="6.5" fill="#fff"/>
+        <path d="M7.5 33c1.6-6.2 6.6-9.5 12.5-9.5S30.900 26.800 32.500 33c-3.200 3.400-7.600 5.500-12.500 5.500S10.700 36.400 7.500 33z" fill="#fff"/>
+      </svg>
+      <span class="topo__nome">{{ pessoa.nome }}</span>
+    </div>
+    <div class="topo__acoes">
+      {% if g.motorista %}
+      <button id="sincronizar" class="pilula pilula--azul pilula--mini pilula--sinc" type="button" title="Estado do envio de dados; toque para enviar agora">Sincronizado</button>
+      {% endif %}
+      {% if not g.link_embarque_id %}
+      <form method="post" action="{{ url_for('motorista.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="link-sair" type="submit">Sair</button>
+      </form>
+      {% endif %}
+    </div>
+  </header>
+  {% endif %}
+
+  {% if g.motorista %}<div id="fila-aviso" class="aviso aviso--erro fila-aviso" role="alert" hidden>
+    <span class="fila-aviso__texto"></span>
+    <button type="button" class="link-sair" data-descartar>Descartar</button>
+  </div>{% endif %}
+  <main class="conteudo">
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+      {% for categoria, texto in mensagens %}
+        <p class="aviso aviso--{{ categoria }}" role="status">{{ texto }}</p>
+      {% endfor %}
+    {% endwith %}
+    {% block conteudo %}{% endblock %}
+  </main>
+</div>
+{% if g.motorista %}<script src="{{ url_for('static', filename='js/fila.js') }}"></script>
+<script src="{{ url_for('static', filename='js/sincronizar.js') }}"></script>
+<script src="{{ url_for('static', filename='js/rastreio.js') }}"></script>{% endif %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

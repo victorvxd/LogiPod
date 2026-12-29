@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}Rota · Embarque Nº{{ e.numero }}{% endblock %}
+{% block conteudo %}
+<a class="voltar" href="{{ url_for('motorista.embarque', embarque_id=e.id) }}">‹ Voltar ao embarque</a>
+<h1 class="titulo">Rota do embarque Nº{{ e.numero }}</h1>
+<p class="subtitulo">Saída da empresa · termina na última entrega</p>
+
+<div id="rota"
+     data-dados="{{ url_for('motorista.rota_dados', embarque_id=e.id) }}"
+     data-salvar="{{ url_for('motorista.rota_calculada', embarque_id=e.id) }}"
+     data-chave="{{ chave }}" data-nonce="{{ nonce }}" data-empresa-ok="{{ 1 if empresa_ok else 0 }}">
+  <p id="rota-aviso" class="aviso aviso--erro mapa__aviso" role="alert" hidden></p>
+  <div id="mapa" class="mapa" role="application" aria-label="Mapa da rota"></div>
+  <p id="rota-resumo" class="rota-resumo" hidden></p>
+  <div class="rota-botoes">
+    <button id="rota-calcular" class="pilula pilula--azul pilula--mini" type="button" hidden>Calcular rota</button>
+    <a id="rota-abrir" class="pilula pilula--preta pilula--mini" href="#" target="_blank" rel="noopener noreferrer" hidden>Abrir no Google Maps</a>
+  </div>
+  <p id="rota-origem" class="dica" hidden></p>
+  <ol id="rota-lista" class="rota-lista"></ol>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/rota.js') }}"></script>
+{% endblock %}

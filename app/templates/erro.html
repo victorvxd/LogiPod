@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }} · Delivery Assistant{% endblock %}
+{% block conteudo %}
+<section class="resultado">
+  <h1 class="titulo">{{ titulo }}</h1>
+  <p class="dica dica--centro">{{ mensagem }}</p>
+  <a class="pilula pilula--azul pilula--mini" href="{{ url_for('motorista.home') }}">Ir para o início</a>
+</section>
+{% endblock %}

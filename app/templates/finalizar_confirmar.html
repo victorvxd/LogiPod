@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Finalizar embarque · Delivery Assistant{% endblock %}
+{% block conteudo %}
+<h1 class="titulo">Embarque Nº{{ e.numero }}</h1>
+<section class="confirmacao" role="alertdialog" aria-labelledby="conf-titulo">
+  <h2 id="conf-titulo" class="secao">Atenção</h2>
+  <p>Ainda há <strong>{{ abertos }}</strong> pedido{{ 's' if abertos > 1 }} que não {{ 'foram entregues' if abertos > 1 else 'foi entregue' }}. Deseja mesmo finalizar?</p>
+  <p class="dica">O embarque ficará como “finalizado parcialmente” e os pedidos em aberto voltarão como pendências.</p>
+
+  <form method="post" action="{{ url_for('motorista.finalizar_embarque', embarque_id=e.id) }}" class="confirmacao__acoes">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="confirmar" value="1">
+    <a class="pilula pilula--azul pilula--mini" href="{{ url_for('motorista.embarque', embarque_id=e.id) }}">Não, voltar</a>
+    <button class="pilula pilula--vermelha pilula--mini" type="submit">Sim, finalizar</button>
+  </form>
+</section>
+{% endblock %}

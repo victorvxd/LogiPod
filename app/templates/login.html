@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Entrar · Delivery Assistant{% endblock %}
+{% block conteudo %}
+<section class="login">
+  <h1 class="titulo titulo--grande">Delivery Assistant</h1>
+
+  <svg class="login__icone" viewBox="0 0 90 80" aria-hidden="true" fill="none" stroke="#000" stroke-width="4">
+    <circle cx="45" cy="16" r="11"/>
+    <path d="M26 46c0-12 8-20 19-20s19 8 19 20" stroke-linecap="round"/>
+    <rect x="6" y="46" width="78" height="26"/>
+    <path d="M24 60h2M34 60h2M44 60h2M54 60h2M64 60h2" stroke-linecap="round"/>
+  </svg>
+
+  {% if erro %}<p class="aviso aviso--erro" role="alert">{{ erro }}</p>{% endif %}
+
+  <form method="post" class="login__form" autocomplete="on">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="so-leitor" for="usuario">Usuário</label>
+    <input class="campo" id="usuario" name="usuario" type="text" placeholder="Usuário"
+           autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus>
+    <label class="so-leitor" for="senha">Senha</label>
+    <input class="campo" id="senha" name="senha" type="password" placeholder="Senha"
+           autocomplete="current-password" required>
+    <button class="pilula pilula--verde pilula--curta" type="submit">Entrar</button>
+  </form>
+  <svg class="estrela" viewBox="0 0 100 96" role="img" aria-label="Marca">
+    <path d="M50 4l13.500 28.500 31 4-22.800 21.600 5.800 31L50 73.800 22.500 89.100l5.800-31L5.500 36.500l31-4z" fill="#c76df0"/>
+  </svg>
+</section>
+{% endblock %}
